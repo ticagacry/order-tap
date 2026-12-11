@@ -332,3 +332,27 @@ impl HttpTimeout {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cargo_util_terminal::Shell;
+    use std::path::PathBuf;
+
+    #[test]
+    fn invalid_ssl_version_rejected() {
+        let mut gctx = GlobalContext::new(Shell::new(), PathBuf::new(), PathBuf::new());
+        gctx.set_search_stop_path(PathBuf::new());
+        gctx.set_env(
+            [("CARGO_HTTP_SSL_VERSION".to_string(), "bogus".to_string())]
+                .into_iter()
+                .collect(),
+        );
+
+        let err = HandleConfiguration::new(&gctx).err().unwrap();
+        assert_eq!(
+            err.to_string(),
+            "Invalid ssl version `bogus`,choose from 'default', 'tlsv1', 'tlsv1.0', 'tlsv1.1', 'tlsv1.2', 'tlsv1.3'."
+        );
+    }
+}
